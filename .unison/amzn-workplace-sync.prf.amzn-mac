@@ -16,6 +16,11 @@ ignore = Name {.Trash*,.VolumeIcon.icns,.HSicon,Temporary*,.Temporary*,TheFindBy
 ignore = Name {TheVolumeSettingsFolder,.Metadata,.filler,.idsff,.Spotlight,.DS_Store,.CFUserTextEncoding}
 ignore = Name .FBCIndex
 ignore = Name .FBCLockFolder
+# Claude Code - per-machine state at any depth (MCP servers on this machine's
+# localhost, this machine's approvals). Ignored paths are neither synced nor
+# backed up.
+ignore = Name .mcp.json
+ignore = Regex (.*/)?[.]claude/settings[^/]*[.]json
 # Eclipse
 ignore = Path */{.metadata,.settings,.project,.classpath}
 ignore = Name */src/*/eclipse-bin
