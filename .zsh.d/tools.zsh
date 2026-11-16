@@ -111,14 +111,24 @@ function j-tools-cleanup {
 function _j-tools-ai-plugin {
   # Install the plugin $2 (e.g. `ponytail@ponytail`) from the marketplace $3
   # (a GitHub repository such as `DietrichGebert/ponytail`, or a local path)
-  # into the client $1 (`claude` or `codex`), unless it is installed already.
-  local _client="${1}" _plugin="${2}" _repo="${3}"
+  # into the client $1 (`claude` or `codex`), or update it when it is installed
+  # already. Claude Code keeps a disabled plugin disabled across updates.
+  local _client="${1}" _plugin="${2}" _repo="${3}" _market="${2#*@}"
   local _install=install
   [[ "${_client}" == "codex" ]] && _install=add
 
   if "${_client}" plugin list --json 2>/dev/null | grep -q "\"${_plugin}\""; then
-    echo_info "${_client}: ${_plugin} is already installed."
-    return 0
+    if [[ "${_client}" == "claude" ]]; then
+      run claude plugin marketplace update "${_market}" \
+        && run claude plugin update "${_plugin}"
+    else
+      # Codex refreshes Git marketplaces only; adding the plugin again
+      # refreshes its cached copy, even at the same version.
+      [[ "${_repo}" == /* ]] || run codex plugin marketplace upgrade "${_market}" \
+        || return 1
+      run codex plugin add "${_plugin}"
+    fi
+    return
   fi
   if ! "${_client}" plugin marketplace list --json 2>/dev/null | grep -q "${_repo}"; then
     run "${_client}" plugin marketplace add "${_repo}" || return 1
@@ -180,28 +190,31 @@ function j-tools-ai-setup {
   # Install herdr, Ponytail, Caveman and this repo's jazzy-dev plugin (agents/)
   # into the AI coding agents found on this machine (Claude Code, Codex), and
   # set the Claude Code preferences.
-  # Safe to re-run: anything installed already is skipped. Clients missing here
-  # are skipped too.
+  # Re-running updates whatever is installed already. Clients missing here are
+  # skipped.
   #
   # Caveman is installed into Claude Code disabled; j-tools-ai-claude-settings,
   # run last, asks whether to use it instead of the Concise output style.
   local _status=0 _client
-  local _codex_home="${CODEX_HOME:-${HOME}/.codex}"
 
-  if [[ $(yes_or_no "Install herdr, the Ponytail and Caveman plugins (third-party code) and the jazzy-dev plugin into the AI agents on this machine?") != "y" ]]; then
-    echo_info "Nothing installed."
+  if [[ $(yes_or_no "Install or update herdr, the Ponytail and Caveman plugins (third-party code) and the jazzy-dev plugin in the AI agents on this machine?") != "y" ]]; then
+    echo_info "Nothing installed or updated."
     return 0
   fi
 
   echo_info "herdr..."
-  if ! cmd_exists herdr; then
-    if [[ "${JMACHINE}" == "mac" ]]; then
-      run brew install herdr || _status=1
+  if [[ "${JMACHINE}" == "mac" ]]; then
+    if cmd_exists herdr; then
+      run brew upgrade herdr || _status=1
     else
-      # herdr's installer puts it in ~/.local/bin; `herdr update` keeps it
-      # current afterwards.
-      run sh -c 'curl -fsSL https://herdr.dev/install.sh | sh' && rehash || _status=1
+      run brew install herdr || _status=1
     fi
+  elif cmd_exists herdr; then
+    run herdr update || _status=1
+  else
+    # herdr isn't packaged for Amazon Linux 2, so Linux uses herdr's own
+    # installer, which puts it in ~/.local/bin.
+    run sh -c 'curl -fsSL https://herdr.dev/install.sh | sh' && rehash || _status=1
   fi
   if cmd_exists herdr; then
     for _client in claude codex; do
@@ -227,18 +240,16 @@ function j-tools-ai-setup {
     # Installed disabled: j-tools-ai-claude-settings, run last, asks whether to
     # use it instead of the Concise output style.
     if claude plugin list --json 2>/dev/null | grep -q '"caveman@caveman"'; then
-      echo_info "claude: caveman@caveman is already installed."
+      _j-tools-ai-plugin claude caveman@caveman JuliusBrussee/caveman || _status=1
     else
       _j-tools-ai-plugin claude caveman@caveman JuliusBrussee/caveman \
         && run claude plugin disable caveman@caveman --scope user || _status=1
     fi
   fi
   if cmd_exists codex; then
-    if [[ -d "${_codex_home}/caveman" ]]; then
-      echo_info "codex: Caveman is already installed."
-    else
-      run npx -y github:JuliusBrussee/caveman -- --only codex || _status=1
-    fi
+    # Installs or updates. The hook runs `node` from PATH instead of an
+    # absolute path into one mise Node version, which breaks when mise moves on.
+    run npx -y github:JuliusBrussee/caveman -- --only codex --hook-node node || _status=1
   fi
 
   echo_info "jazzy-dev..."
