@@ -99,13 +99,20 @@ function kb_to_human() {
 }
 
 function yes_or_no() {
+  # Ask $1 and print the answer, `y` or `n`. At the end of input (e.g.
+  # `< /dev/null`) print `n`: most callers treat anything but `y` as no, but
+  # some check for `n`.
   local _yn
   while true; do
-    read _yn\?"$1 [y/n] "
+    if ! read _yn\?"$1 [y/n] " && [[ -z ${_yn} ]]; then
+      echo "No answer (end of input); assuming 'n'." >&2
+      echo n
+      return 1
+    fi
     if [[ ${_yn} == "y" ]] || [[ ${_yn} == "n" ]]; then
       break
     else
-      echo "Please answer 'y' or 'n." >&2
+      echo "Please answer 'y' or 'n'." >&2
     fi
   done
   echo ${_yn}
