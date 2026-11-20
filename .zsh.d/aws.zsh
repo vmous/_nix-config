@@ -211,35 +211,42 @@ function j-aws-s3-put-all {
 }
 
 function j-aws-s3-rm-cons {
-    local USAGE="Usage: ${0} <link>\nwhere <link> is the link provided in the S3 object's overview console page (e.g. 'https://s3.amazonaws.com/<bucket>/<key>')"
+  # Remove what an S3 console link points at: exactly that object or, for a key
+  # ending in `/`, everything under that folder. `--recursive` matches by prefix
+  # (`s3://b/report` also hits `report-old.csv`), so only folders get it. Shows
+  # the size first and removes only on `y`.
+  local _usage="Usage: ${0} <link>\nwhere <link> is the link provided in the S3 object's overview console page (e.g. 'https://s3.amazonaws.com/<bucket>/<key>')"
 
   if [[ ${#} -ne 1 ]]; then
     echo "Wrong number of arguments."
-    echo ${USAGE}
-    return
+    echo ${_usage}
+    return 1
+  fi
+  if [[ "${1}" != https://s3.amazonaws.com/?*/?* ]]; then
+    echo_error "Not an S3 object link: ${1}"
+    echo ${_usage}
+    return 1
   fi
 
-  local URL=${1}
-  local ENDPOINT="$(echo ${URL} | sed -e's,^\(https://s3.amazonaws.com/\).*,\1,g')"
-  URL=$(echo ${URL} | sed -e s,${ENDPOINT},,g)
-  local BUCKET="$(echo ${URL} | sed -e's,^\([^/]*\).*,\1,g')"
-  URL=$(echo ${URL} | sed -e s,${BUCKET},,g)
-  local KEY=$(echo ${URL} | sed -e s,^/,,g)
-  local FILE=$(echo ${KEY} | sed -e s,/,.,g)
-  local S3_URI="s3://${BUCKET}/${KEY}"
+  local _path="${1#https://s3.amazonaws.com/}"
+  local _key="${_path#*/}"
+  local _uri="s3://${_path%%/*}/${_key}"
+  local _cmd=(aws s3 rm)
 
-  local CMD=(aws s3 rm)
-
-  IS_FOLDER=`aws s3 ls ${B}`
-  if [[ $(yes_or_no "Recursively remove (if applicable)?") == "n" ]]; then
-    return
+  if [[ "${_key}" == */ ]]; then
+    _cmd+=(--recursive)
+    aws s3 ls --recursive --summarize --human-readable "${_uri}" \
+      | grep -E '^ *Total (Objects|Size):' || return 1
+  elif ! aws s3 ls --human-readable "${_uri}" | grep -E " ${_key##*/}\$"; then
+    echo_error "No object at ${_uri}."
+    return 1
   fi
-  echo "Recursively removing..."
-  CMD+=(--recursive)
 
-  CMD+=("s3://${BUCKET}/${KEY}")
-
-  run ${CMD[@]}
+  if [[ $(yes_or_no "Remove ${_uri}?") == "y" ]]; then
+    run "${_cmd[@]}" "${_uri}"
+  else
+    echo_info "Nothing removed."
+  fi
 }
 
 #
