@@ -108,7 +108,7 @@ This command does not push text to `kill-ring'."
 With argument, do this that many times.
 This command does not push text to `kill-ring'."
   (interactive "p")
-  (my-delete-word (- arg)))
+  (jazzy/delete-word (- arg)))
 (global-set-key (kbd "<M-backspace>") 'jazzy/backward-delete-word)
 
 ;; Commenting out the delete-line function.
