@@ -47,6 +47,9 @@ otherwise.")
 (defconst jazzy/env/is-my-amznlinux
   (string= system-name jazzy/secrets/system-name/amznlinux)
   "True if Emacs is running on my Amazon Linux system; nil otherwise.")
+(defconst jazzy/env/is-my-primary-system
+  (string= system-name jazzy/secrets/system-name/primary-system)
+  "True if Emacs is running on my primary system; nil otherwise.")
 
 ;;;; Environment Variables
 ;; Emacs started from the macOS Dock or Finder is launched by launchd and gets

@@ -230,7 +230,7 @@ This command does not push text to `kill-ring'."
 ;;
 ;; Note: In order to better distinguish between the default (local) and other
 ;; (remote) instances of Emacs, use a theme only for your primary machine.
-(when (string= system-name jazzy/secrets/system-name/primary-system)
+(when jazzy/env/is-my-primary-system
   (use-package zenburn-theme
     :ensure t
     :config
@@ -241,7 +241,7 @@ This command does not push text to `kill-ring'."
     ;; scale headings in outline-mode
     (setq zenburn-scale-outline-headlines t))
   (load-theme 'zenburn t))
-(when (string= system-name jazzy/secrets/system-name/amznlinux)
+(when jazzy/env/is-my-amznlinux
   (load-theme 'tsdh-dark t))
 
 ;;;; time
