@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+# Emacs byte-compiled files (regenerated)
+*.elc
+# IntelliJ project files
+.idea/
+*.iml
+# Generated zsh completions, on fpath via .zshrc
+.zsh.d/completion/
