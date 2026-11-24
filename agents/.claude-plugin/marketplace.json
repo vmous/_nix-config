@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "jazzy-dev",
-  "description": "Personal agent guidelines and workflows, for Claude Code and Codex.",
+  "description": "Personal agent guidelines and workflows for Claude Code.",
   "owner": {
     "name": "Vassilis S. Moustakas"
   },

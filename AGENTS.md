@@ -43,7 +43,7 @@ Verification lists the checks for each area.
 - `.unison/` / `Library/LaunchAgents/` — Unison sync profiles between the Mac and the cloud desktop, and the launchd agents that run them.
 - `.gitconfig` / `.gitconfig-aliases.sh` / `.gitconfig.amzn` — Git aliases and settings. Work-specific overrides are conditionally included from `.gitconfig.amzn` for paths under `~/Workspace/work/`.
 - `.git-commit-template` — Structured commit message template (used by git via `commit.template`).
-- `agents/` — `jazzy-dev`, a local Claude Code and Codex plugin marketplace that `j-tools-ai-setup` installs: the always-on guidelines for every repository (`skills/jazzy-dev/SKILL.md`, which `hooks/` adds at session start) and the commit and pull request workflow skills. Guidance specific to this repo stays in this file. Commits use the `ai` scope. The clients run a cached copy: on every change bump `version` in both `plugin.json` files (Claude Code ignores a change without it), then on each machine run `claude plugin marketplace update jazzy-dev`, `claude plugin update jazzy-dev@jazzy-dev` and `codex plugin add jazzy-dev@jazzy-dev`.
+- `agents/` — `jazzy-dev`, a local Claude Code plugin marketplace that `j-tools-ai-setup` installs: the always-on guidelines for every repository (`skills/jazzy-dev/SKILL.md`, which `hooks/` adds at session start) and the commit and pull request workflow skills. Guidance specific to this repo stays in this file. Commits use the `ai` scope. Claude Code runs a cached copy: on every change bump `version` in `.claude-plugin/plugin.json` (Claude Code ignores a change without it), then on each machine run `claude plugin marketplace update jazzy-dev` and `claude plugin update jazzy-dev@jazzy-dev`.
 - `.rtorrent.rc`, `.i3/`, `.nice-dcv/`, `openvpn`, `sources.list`, `Library/Spelling/` — Configuration for tools that aren't installed on every machine.
 
 ## Verification
@@ -73,7 +73,7 @@ Check every change with the checks for its area below.
 - Dotfiles are **symlinked** into `$HOME`, not copied. Edits should happen in this repo.
 - The shell is the single source of truth for environment variables (e.g., `PATH`, `JAVA_HOME`). On the Mac, Emacs imports them from the login shell (see the imported variables in `.emacs.d/environment.el`), so add a new variable there rather than re-detecting it in Elisp.
 - Work-specific configuration lives in `.zsh.d/amzn/`, `.gitconfig.amzn` and `*.amzn-*` files. Personal configuration must work without them.
-- AI coding agent support (the setup in `.zsh.d/tools.zsh`, the `agents/` plugin) covers Claude Code and Codex only. Leave other clients, such as Kiro on the cloud desktop, out.
+- AI coding agent support (the setup in `.zsh.d/tools.zsh`, the `agents/` plugin) covers Claude Code only. Leave other clients, such as Codex and Kiro, out.
 
 ### Zsh
 
@@ -108,10 +108,9 @@ Check every change with the checks for its area below.
 ### `jazzy-dev` AI agent plugin
 
 - Guidance that holds in every repository goes into the plugin, and guidance specific to one repository into its `AGENTS.md`; neither repeats what Ponytail or Caveman already say. The plugin adds to them and wins where they disagree, and a repository's own `AGENTS.md` wins over the plugin where it is more specific.
-- The always-on guidelines are a skill (`skills/jazzy-dev/SKILL.md`) that the SessionStart hook injects, as Ponytail does with its core, not a rules file: `SKILL.md` is a format Claude Code and Codex share while rules files are Claude Code's own, and a skill still loads where the hook doesn't run (e.g., Codex before its hooks are trusted). The workflows are skills loaded on demand, so their full text costs nothing until a commit or pull request happens.
-- `agents/` is both the marketplace and the plugin root, installed through each client's own plugin system, the mechanism Ponytail and Caveman use too, so there are no links into the clients' directories to maintain. The price is a cached copy per client (see Repository Structure for releasing a change).
-- `agents/` holds no `AGENTS.md`: Codex would load it as instructions for this repository whenever it works in that directory.
-- `commit-workflow` runs the commit process and has Caveman's `caveman-commit` write the subject and the body, then adds `REFERENCES` and `QA/TEST`: Caveman keeps the message style, and the workflow keeps the steps `caveman-commit` lacks (picking the files, the upkeep check, agreeing on the message, committing). Neither client can hide a plugin's skill from automatic selection, so the always-on guidelines send every commit to `commit-workflow` first.
+- The always-on guidelines are a skill (`skills/jazzy-dev/SKILL.md`) that the SessionStart hook injects, as Ponytail does with its core, not a rules file: it keeps the guidelines in the same `SKILL.md` format as the workflows, and it can still be loaded on demand where the hook doesn't run. The workflows are skills loaded on demand, so their full text costs nothing until a commit or pull request happens.
+- `agents/` is both the marketplace and the plugin root, installed through Claude Code's plugin system, the mechanism Ponytail and Caveman use too, so there are no links into `~/.claude` to maintain. The price is a cached copy (see Repository Structure for releasing a change).
+- `commit-workflow` runs the commit process and has Caveman's `caveman-commit` write the subject and the body, then adds `REFERENCES` and `QA/TEST`: Caveman keeps the message style, and the workflow keeps the steps `caveman-commit` lacks (picking the files, the upkeep check, agreeing on the message, committing). Claude Code can't hide a plugin's skill from automatic selection, so the always-on guidelines send every commit to `commit-workflow` first.
 
 ## Development Workflow
 

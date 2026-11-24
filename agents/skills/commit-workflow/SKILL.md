@@ -21,12 +21,11 @@ description: Create a git commit the user's way - the user picks the files, cave
    includes.
 4. **Write the message.** A repository whose `AGENTS.md` or history
    clearly uses another format keeps it; otherwise:
-   - Load Caveman's `caveman-commit` skill (in Claude Code
-     `caveman:caveman-commit`) and write the subject and the body with it,
-     the subject stating the end impact. A change spanning several areas
-     names them all in the scope, alphabetical and comma-separated
-     (`feat(herdr,tmux): …`). Only where Caveman isn't installed, follow
-     `references/message-guide.md` instead.
+   - Load Caveman's `caveman-commit` skill (`caveman:caveman-commit`) and
+     write the subject and the body with it, the subject stating the end
+     impact. A change spanning several areas names them all in the scope,
+     alphabetical and comma-separated (`feat(herdr,tmux): …`). Only where
+     Caveman isn't installed, follow `references/message-guide.md` instead.
    - Then add `REFERENCES:` (optional) and `QA/TEST:` (required), as
      `references/message-guide.md` describes them.
    - Valid markdown; code objects in backticks. Keep the line limits:

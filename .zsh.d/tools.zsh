@@ -109,31 +109,21 @@ function j-tools-cleanup {
 #
 
 function _j-tools-ai-plugin {
-  # Install the plugin $2 (e.g. `ponytail@ponytail`) from the marketplace $3
-  # (a GitHub repository such as `DietrichGebert/ponytail`, or a local path)
-  # into the client $1 (`claude` or `codex`), or update it when it is installed
-  # already. Claude Code keeps a disabled plugin disabled across updates.
-  local _client="${1}" _plugin="${2}" _repo="${3}" _market="${2#*@}"
-  local _install=install
-  [[ "${_client}" == "codex" ]] && _install=add
+  # Install the Claude Code plugin $1 (e.g. `ponytail@ponytail`) from the
+  # marketplace $2 (a GitHub repository such as `DietrichGebert/ponytail`, or a
+  # local path), or update it when it is installed already. Claude Code keeps a
+  # disabled plugin disabled across updates.
+  local _plugin="${1}" _repo="${2}" _market="${1#*@}"
 
-  if "${_client}" plugin list --json 2>/dev/null | grep -q "\"${_plugin}\""; then
-    if [[ "${_client}" == "claude" ]]; then
-      run claude plugin marketplace update "${_market}" \
-        && run claude plugin update "${_plugin}"
-    else
-      # Codex refreshes Git marketplaces only; adding the plugin again
-      # refreshes its cached copy, even at the same version.
-      [[ "${_repo}" == /* ]] || run codex plugin marketplace upgrade "${_market}" \
-        || return 1
-      run codex plugin add "${_plugin}"
-    fi
+  if claude plugin list --json 2>/dev/null | grep -q "\"${_plugin}\""; then
+    run claude plugin marketplace update "${_market}" \
+      && run claude plugin update "${_plugin}"
     return
   fi
-  if ! "${_client}" plugin marketplace list --json 2>/dev/null | grep -q "${_repo}"; then
-    run "${_client}" plugin marketplace add "${_repo}" || return 1
+  if ! claude plugin marketplace list --json 2>/dev/null | grep -q "${_repo}"; then
+    run claude plugin marketplace add "${_repo}" || return 1
   fi
-  run "${_client}" plugin "${_install}" "${_plugin}"
+  run claude plugin install "${_plugin}"
 }
 
 function j-tools-ai-claude-settings {
@@ -187,17 +177,15 @@ function j-tools-ai-claude-settings {
 }
 
 function j-tools-ai-setup {
-  # Install herdr, Ponytail, Caveman and this repo's jazzy-dev plugin (agents/)
-  # into the AI coding agents found on this machine (Claude Code, Codex), and
-  # set the Claude Code preferences.
-  # Re-running updates whatever is installed already. Clients missing here are
-  # skipped.
+  # Install herdr, and Ponytail, Caveman and this repo's jazzy-dev plugin
+  # (agents/) into Claude Code, and set its preferences. Re-running updates
+  # whatever is installed already; without Claude Code only herdr is installed.
   #
-  # Caveman is installed into Claude Code disabled; j-tools-ai-claude-settings,
-  # run last, asks whether to use it instead of the Concise output style.
-  local _status=0 _client
+  # Caveman is installed disabled; j-tools-ai-claude-settings, run last, asks
+  # whether to use it instead of the Concise output style.
+  local _status=0
 
-  if [[ $(yes_or_no "Install or update herdr, the Ponytail and Caveman plugins (third-party code) and the jazzy-dev plugin in the AI agents on this machine?") != "y" ]]; then
+  if [[ $(yes_or_no "Install or update herdr, the Ponytail and Caveman plugins (third-party code) and the jazzy-dev plugin in Claude Code on this machine?") != "y" ]]; then
     echo_info "Nothing installed or updated."
     return 0
   fi
@@ -216,57 +204,38 @@ function j-tools-ai-setup {
     # installer, which puts it in ~/.local/bin.
     run sh -c 'curl -fsSL https://herdr.dev/install.sh | sh' && rehash || _status=1
   fi
+  if ! cmd_exists claude; then
+    echo_warning "Claude Code isn't installed; skipping its plugins and settings."
+    return ${_status}
+  fi
   if cmd_exists herdr; then
-    for _client in claude codex; do
-      cmd_exists "${_client}" || continue
-      if herdr integration status 2>/dev/null | grep -q "^${_client}: current"; then
-        echo_info "herdr: the ${_client} integration is already installed."
-      else
-        run herdr integration install "${_client}" || _status=1
-      fi
-    done
+    if herdr integration status 2>/dev/null | grep -q "^claude: current"; then
+      echo_info "herdr: the claude integration is already installed."
+    else
+      run herdr integration install claude || _status=1
+    fi
   fi
 
   echo_info "Ponytail..."
-  if cmd_exists claude; then
-    _j-tools-ai-plugin claude ponytail@ponytail DietrichGebert/ponytail || _status=1
-  fi
-  if cmd_exists codex; then
-    _j-tools-ai-plugin codex ponytail@ponytail DietrichGebert/ponytail || _status=1
-  fi
+  _j-tools-ai-plugin ponytail@ponytail DietrichGebert/ponytail || _status=1
 
   echo_info "Caveman..."
-  if cmd_exists claude; then
-    # Installed disabled: j-tools-ai-claude-settings, run last, asks whether to
-    # use it instead of the Concise output style.
-    if claude plugin list --json 2>/dev/null | grep -q '"caveman@caveman"'; then
-      _j-tools-ai-plugin claude caveman@caveman JuliusBrussee/caveman || _status=1
-    else
-      _j-tools-ai-plugin claude caveman@caveman JuliusBrussee/caveman \
-        && run claude plugin disable caveman@caveman --scope user || _status=1
-    fi
-  fi
-  if cmd_exists codex; then
-    # Installs or updates. The hook runs `node` from PATH instead of an
-    # absolute path into one mise Node version, which breaks when mise moves on.
-    run npx -y github:JuliusBrussee/caveman -- --only codex --hook-node node || _status=1
+  # Installed disabled: j-tools-ai-claude-settings, run last, asks whether to
+  # use it instead of the Concise output style.
+  if claude plugin list --json 2>/dev/null | grep -q '"caveman@caveman"'; then
+    _j-tools-ai-plugin caveman@caveman JuliusBrussee/caveman || _status=1
+  else
+    _j-tools-ai-plugin caveman@caveman JuliusBrussee/caveman \
+      && run claude plugin disable caveman@caveman --scope user || _status=1
   fi
 
   echo_info "jazzy-dev..."
-  for _client in claude codex; do
-    cmd_exists "${_client}" || continue
-    _j-tools-ai-plugin "${_client}" jazzy-dev@jazzy-dev \
-      "${HOME}/Workspace/personal/_nix-config/agents" || _status=1
-  done
+  _j-tools-ai-plugin jazzy-dev@jazzy-dev \
+    "${HOME}/Workspace/personal/_nix-config/agents" || _status=1
 
-  if cmd_exists claude; then
-    echo_info "Claude Code settings..."
-    j-tools-ai-claude-settings || _status=1
-  fi
+  echo_info "Claude Code settings..."
+  j-tools-ai-claude-settings || _status=1
 
-  if cmd_exists codex; then
-    echo_info yellow "In Codex, open /hooks and trust the Ponytail, Caveman and jazzy-dev hooks."
-  fi
-  echo_info yellow "Start new sessions in each agent to pick up the changes."
+  echo_info yellow "Start new Claude Code sessions to pick up the changes."
   return ${_status}
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# SessionStart hook for Claude Code and Codex: adds the always-on guidelines,
-# the body of skills/jazzy-dev/SKILL.md, to the session's context, as the
-# `additionalContext` JSON that Ponytail's hook also uses for both clients.
+# SessionStart hook for Claude Code: adds the always-on guidelines, the body of
+# skills/jazzy-dev/SKILL.md, to the session's context as `additionalContext`
+# JSON, as Ponytail's hook does.
 import json
 import pathlib
 import re
