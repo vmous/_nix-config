@@ -6,6 +6,7 @@
 
 source ${HOME}/.zsh.d/utils.zsh
 source ${HOME}/.zsh.d/tools.zsh
+source ${HOME}/.zsh.d/ai.zsh
 
 ############################## platform #########################################
 JUNAME=`uname`
@@ -274,6 +275,7 @@ if [[ "${JMACHINE}" == "worklinux" ]] || [[ "${JMACHINE}" == "mac" ]]; then
     source ${HOME}/.zsh.d/amzn/brazil.zsh
     source ${HOME}/.zsh.d/amzn/apollo.zsh
     source ${HOME}/.zsh.d/amzn/a9.zsh
+    source ${HOME}/.zsh.d/amzn/ai.zsh
     source ${HOME}/.zsh.d/aws.zsh
 
     export PATH=${HOME}/.toolbox/bin:${PATH}

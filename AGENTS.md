@@ -43,7 +43,7 @@ Verification lists the checks for each area.
 - `.unison/` / `Library/LaunchAgents/` — Unison sync profiles between the Mac and the cloud desktop, and the launchd agents that run them.
 - `.gitconfig` / `.gitconfig-aliases.sh` / `.gitconfig.amzn` — Git aliases and settings. Work-specific overrides are conditionally included from `.gitconfig.amzn` for paths under `~/Workspace/work/`.
 - `.git-commit-template` — Structured commit message template (used by git via `commit.template`).
-- `agents/` — `jazzy-dev`, a local Claude Code plugin marketplace that `j-tools-ai-setup` installs: the always-on guidelines for every repository (`skills/jazzy-dev/SKILL.md`, which `hooks/` adds at session start) and the commit and pull request workflow skills. Guidance specific to this repo stays in this file. Commits use the `ai` scope. Claude Code runs a cached copy: on every change bump `version` in `.claude-plugin/plugin.json` (Claude Code ignores a change without it), then on each machine run `claude plugin marketplace update jazzy-dev` and `claude plugin update jazzy-dev@jazzy-dev`.
+- `agents/` — `jazzy-dev`, a local Claude Code plugin marketplace that `j-ai-setup` (`.zsh.d/ai.zsh`) installs: the always-on guidelines for every repository (`skills/jazzy-dev/SKILL.md`, which `hooks/` adds at session start) and the commit and pull request workflow skills. Guidance specific to this repo stays in this file. Commits use the `ai` scope. Claude Code runs a cached copy: on every change bump `version` in `.claude-plugin/plugin.json` (Claude Code ignores a change without it), then on each machine run `claude plugin marketplace update jazzy-dev` and `claude plugin update jazzy-dev@jazzy-dev`.
 - `.rtorrent.rc`, `.i3/`, `.nice-dcv/`, `openvpn`, `sources.list`, `Library/Spelling/` — Configuration for tools that aren't installed on every machine.
 
 ## Verification
@@ -73,7 +73,7 @@ Check every change with the checks for its area below.
 - Dotfiles are **symlinked** into `$HOME`, not copied. Edits should happen in this repo.
 - The shell is the single source of truth for environment variables (e.g., `PATH`, `JAVA_HOME`). On the Mac, Emacs imports them from the login shell (see the imported variables in `.emacs.d/environment.el`), so add a new variable there rather than re-detecting it in Elisp.
 - Work-specific configuration lives in `.zsh.d/amzn/`, `.gitconfig.amzn` and `*.amzn-*` files. Personal configuration must work without them.
-- AI coding agent support (the setup in `.zsh.d/tools.zsh`, the `agents/` plugin) covers Claude Code only. Leave other clients, such as Codex and Kiro, out.
+- AI coding agent support (the setup in `.zsh.d/ai.zsh` and, for the Amazon-internal part, `.zsh.d/amzn/ai.zsh`; the `agents/` plugin) covers Claude Code only. Leave other clients, such as Codex and Kiro, out. `j-ai-setup` and `j-amzn-ai-setup` install the AI tools and keep their configuration as code. Keep the two alike in structure: each MCP server, plugin or tool is one block that installs it and applies all its configuration, so it can be read, changed or removed in one place.
 
 ### Zsh
 
