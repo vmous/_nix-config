@@ -30,11 +30,84 @@ function _j-amzn-ai-setup-mcp-servers {
     return 1
   fi
 
+  ##########
+  # MCP Registry recommended
+  ##########
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/builder-mcp
+  echo_info "builder-mcp..."
+  _j-amzn-ai-install-mcp-server-claude builder-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/amazon-meetings-mcp
+  echo_info "amazon-meetings-mcp..."
+  _j-amzn-ai-install-mcp-server-claude amazon-meetings-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/andes-mcp
+  echo_info "andes-mcp..."
+  _j-amzn-ai-install-mcp-server-claude andes-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/aws-knowledge-mcp-server-mcp
+  echo_info "aws-knowledge-mcp-server-mcp..."
+  _j-amzn-ai-install-mcp-server-claude aws-knowledge-mcp-server-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/aws-mcp
+  echo_info "aws-mcp..."
+  _j-amzn-ai-install-mcp-server-claude aws-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/chorus-mcp
+  echo_info "chorus-mcp..."
+  _j-amzn-ai-install-mcp-server-claude chorus-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/coe-mcp
+  echo_info "coe-mcp..."
+  _j-amzn-ai-install-mcp-server-claude coe-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/enterprise-asana-mcp
+  echo_info "enterprise-asana-mcp..."
+  _j-amzn-ai-install-mcp-server-claude enterprise-asana-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/grasp-mcp
+  echo_info "grasp-mcp..."
+  _j-amzn-ai-install-mcp-server-claude grasp-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/loaf_mcp
+  echo_info "loaf_mcp..."
+  _j-amzn-ai-install-mcp-server-claude loaf_mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/orr-mcp
+  echo_info "orr-mcp..."
+  _j-amzn-ai-install-mcp-server-claude orr-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/rome-remote-mcp
+  echo_info "rome-remote-mcp..."
+  _j-amzn-ai-install-mcp-server-claude rome-remote-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/sage-plus-service-mcp
+  echo_info "sage-plus-service-mcp..."
+  _j-amzn-ai-install-mcp-server-claude sage-plus-service-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/security-issues-mcp
+  echo_info "security-issues-mcp..."
+  _j-amzn-ai-install-mcp-server-claude security-issues-mcp || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/spec-studio-mcp
+  echo_info "spec-studio-mcp..."
+  _j-amzn-ai-install-mcp-server-claude spec-studio-mcp || _status=1
+
+  ##########
+  # MCP Registry other
+  ##########
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/slack-mcp
   echo_info "slack-mcp..."
   # `WRITE_MODE=safe` instead of its default, `direct`, which carries out sends,
   # edits and deletes in Slack directly.
   _j-amzn-ai-install-mcp-server-claude slack-mcp \
     && _j-ai-configure-mcp-server-claude slack-mcp WRITE_MODE=safe || _status=1
+
+  # https://ai-registry.amazon.dev/mcp-registry/server/arcc-mcp
+  echo_info "arcc-mcp..."
+  _j-amzn-ai-install-mcp-server-claude arcc-mcp || _status=1
 
   return ${_status}
 }
