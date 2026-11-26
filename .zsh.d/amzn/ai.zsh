@@ -5,15 +5,17 @@
 
 function _j-amzn-ai-install-mcp-server-claude {
   # Install the AIM MCP server $1 (e.g. `slack-mcp`) into Claude Code, or update
-  # it when AIM has it already. Claude Code only: AIM's other client, Kiro, is
-  # out of scope. Skipped without Claude Code.
+  # it when AIM has it already and Claude Code has its entry: `aim mcp update`
+  # never writes Claude Code's configuration. Claude Code only: AIM's other
+  # client, Kiro, is out of scope. Skipped without Claude Code.
   local _server="${1}"
 
   if ! cmd_exists claude; then
     echo_info "No AI client installed; skipping ${_server}."
     return 0
   fi
-  if aim mcp list --installed -o JSON 2>/dev/null | grep -q "\"${_server}\""; then
+  if aim mcp list --installed -o JSON 2>/dev/null | grep -q "\"${_server}\"" \
+      && jq -e --arg s "${_server}" '.mcpServers | has($s)' "${HOME}/.claude.json" >/dev/null 2>&1; then
     run aim mcp update "${_server}"
   else
     run aim mcp install --clients=claude-code "${_server}" && rehash
