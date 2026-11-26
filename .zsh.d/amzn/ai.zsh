@@ -46,10 +46,6 @@ function _j-amzn-ai-setup-mcp-servers {
   echo_info "andes-mcp..."
   _j-amzn-ai-install-mcp-server-claude andes-mcp || _status=1
 
-  # https://ai-registry.amazon.dev/mcp-registry/server/aws-knowledge-mcp-server-mcp
-  echo_info "aws-knowledge-mcp-server-mcp..."
-  _j-amzn-ai-install-mcp-server-claude aws-knowledge-mcp-server-mcp || _status=1
-
   # https://ai-registry.amazon.dev/mcp-registry/server/aws-mcp
   echo_info "aws-mcp..."
   _j-amzn-ai-install-mcp-server-claude aws-mcp || _status=1
