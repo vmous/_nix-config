@@ -67,6 +67,17 @@ function _j-amzn-ai-setup-mcp-servers {
   # https://ai-registry.amazon.dev/mcp-registry/server/grasp-mcp
   echo_info "grasp-mcp..."
   _j-amzn-ai-install-mcp-server-claude grasp-mcp || _status=1
+  # A default environment, once: `grasp-mcp serve` exits with "no target
+  # specified and no default environment set" until it has one, and `config
+  # initialize` fails with "environment 'prod' already exists" on a rerun.
+  if cmd_exists grasp-mcp; then
+    if grasp-mcp config env list 2>/dev/null | grep -q '^prod '; then
+      echo_info "grasp-mcp: the prod environment is already set."
+    else
+      # Also makes prod the default environment.
+      run grasp-mcp config initialize --environments prod || _status=1
+    fi
+  fi
 
   # https://ai-registry.amazon.dev/mcp-registry/server/loaf_mcp
   echo_info "loaf_mcp..."
