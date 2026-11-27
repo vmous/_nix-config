@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "jazzy-dev",
-      "description": "Always-on development guidelines next to Ponytail and Caveman, and the commit and pull request workflows.",
+      "description": "Always-on development guidelines, and the commit and pull request workflows.",
       "source": "./"
     }
   ]

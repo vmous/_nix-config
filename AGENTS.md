@@ -107,10 +107,10 @@ Check every change with the checks for its area below.
 
 ### `jazzy-dev` AI agent plugin
 
-- Guidance that holds in every repository goes into the plugin, and guidance specific to one repository into its `AGENTS.md`; neither repeats what Ponytail or Caveman already say. The plugin adds to them and wins where they disagree, and a repository's own `AGENTS.md` wins over the plugin where it is more specific.
-- The always-on guidelines are a skill (`skills/jazzy-dev/SKILL.md`) that the SessionStart hook injects, as Ponytail does with its core, not a rules file: it keeps the guidelines in the same `SKILL.md` format as the workflows, and it can still be loaded on demand where the hook doesn't run. The workflows are skills loaded on demand, so their full text costs nothing until a commit or pull request happens.
-- `agents/` is both the marketplace and the plugin root, installed through Claude Code's plugin system, the mechanism Ponytail and Caveman use too, so there are no links into `~/.claude` to maintain. The price is a cached copy (see Repository Structure for releasing a change).
-- `commit-workflow` runs the commit process and has Caveman's `caveman-commit` write the subject and the body, then adds `REFERENCES` and `QA/TEST`: Caveman keeps the message style, and the workflow keeps the steps `caveman-commit` lacks (picking the files, the upkeep check, agreeing on the message, committing). Claude Code can't hide a plugin's skill from automatic selection, so the always-on guidelines send every commit to `commit-workflow` first.
+- Guidance that holds in every repository goes into the plugin, and guidance specific to one repository into its `AGENTS.md`. The plugin stands alone and names no other plugin or skill: it adds to their instructions and wins where they disagree, and a repository's own `AGENTS.md` wins over the plugin where it is more specific.
+- The always-on guidelines are a skill (`skills/jazzy-dev/SKILL.md`) that the SessionStart hook injects, not a rules file: it keeps the guidelines in the same `SKILL.md` format as the workflows, and it can still be loaded on demand where the hook doesn't run. The workflows are skills loaded on demand, so their full text costs nothing until a commit or pull request happens.
+- `agents/` is both the marketplace and the plugin root, installed through Claude Code's plugin system, so there are no links into `~/.claude` to maintain. The price is a cached copy (see Repository Structure for releasing a change).
+- `commit-workflow` defines the commit process and the message's sections (`references/message-guide.md`), and leaves their wording, such as brevity and the subject's convention, to a commit-message skill where one is installed. Claude Code can't hide a plugin's skill from automatic selection, so the always-on guidelines send every commit to `commit-workflow` first.
 
 ## Development Workflow
 

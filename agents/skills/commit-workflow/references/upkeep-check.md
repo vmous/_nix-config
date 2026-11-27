@@ -7,8 +7,8 @@ commit.
    it settle a design decision or convention, or correct how the agent
    approached the task?
 2. Keep only durable guidance. Skip task-specific details, what the code or
-   `git log` already shows, and what Ponytail, Caveman or the existing
-   instructions already say.
+   `git log` already shows, and what other installed plugins or the
+   existing instructions already say.
 3. Route each item:
    - Specific to this repository: its `AGENTS.md`.
    - Generic, for every repository:
