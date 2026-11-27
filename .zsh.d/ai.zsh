@@ -97,10 +97,16 @@ function _j-ai-install-mcp-server-claude {
 }
 
 function _j-ai-configure-mcp-server-claude {
-  # Add the environment variables $2... (`KEY=VALUE`) to Claude Code's entry for
-  # the MCP server $1, keeping its command, arguments and other variables.
-  # Skipped without Claude Code, or when it has no entry for the server.
-  local _server="${1}" _want _entry
+  # Configure Claude Code's MCP server $1 with `KEY=VALUE` pairs $2...:
+  # `deny=<tool>` (e.g. `deny=send_email`) denies Claude Code that tool of the
+  # server through `permissions.deny` in ~/.claude/settings.json, which Claude
+  # Code itself enforces in every permission mode, whatever a prompt, skill or
+  # tool output says; every other key is an environment variable added to the
+  # server's entry, keeping its command, arguments and other variables. Rules
+  # and variables already there are kept. Skipped without Claude Code, or when
+  # it has no entry for the server.
+  local _server="${1}" _settings="${HOME}/.claude/settings.json" _pair _want _entry _new
+  local -a _env _deny
   shift
 
   if ! cmd_exists claude; then
@@ -115,18 +121,44 @@ function _j-ai-configure-mcp-server-claude {
     echo_info "claude: ${_server} isn't installed. Skipping."
     return 0
   fi
-  _want=$(jq -nc '[$ARGS.positional[] | capture("^(?<k>[^=]+)=(?<v>.*)$")
-    | {(.k): .v}] | add' --args "$@") || return 1
-  if jq -e --arg s "${_server}" --argjson w "${_want}" \
-      '(.mcpServers[$s].env // {}) as $e | $w | to_entries | all(.value == $e[.key])' \
-      "${HOME}/.claude.json" >/dev/null 2>&1; then
-    echo_info "claude: ${_server} is already set."
-    return 0
+  for _pair in "$@"; do
+    if [[ "${_pair}" == deny=* ]]; then
+      _deny+=("${_pair#deny=}")
+    else
+      _env+=("${_pair}")
+    fi
+  done
+
+  if (( ${#_env} )); then
+    _want=$(jq -nc '[$ARGS.positional[] | capture("^(?<k>[^=]+)=(?<v>.*)$")
+      | {(.k): .v}] | add' --args "${_env[@]}") || return 1
+    if jq -e --arg s "${_server}" --argjson w "${_want}" \
+        '(.mcpServers[$s].env // {}) as $e | $w | to_entries | all(.value == $e[.key])' \
+        "${HOME}/.claude.json" >/dev/null 2>&1; then
+      echo_info "claude: ${_server}'s environment is already set."
+    else
+      _entry=$(jq -c --arg s "${_server}" --argjson w "${_want}" \
+        '.mcpServers[$s] | .env = ((.env // {}) + $w)' "${HOME}/.claude.json") || return 1
+      run claude mcp remove --scope user "${_server}" || return 1
+      run claude mcp add-json --scope user "${_server}" "${_entry}" || return 1
+    fi
   fi
-  _entry=$(jq -c --arg s "${_server}" --argjson w "${_want}" \
-    '.mcpServers[$s] | .env = ((.env // {}) + $w)' "${HOME}/.claude.json") || return 1
-  run claude mcp remove --scope user "${_server}" || return 1
-  run claude mcp add-json --scope user "${_server}" "${_entry}"
+
+  if (( ${#_deny} )); then
+    [[ -f "${_settings}" ]] || print '{}' > "${_settings}"
+    _new=$(jq -c --arg s "${_server}" \
+      '[$ARGS.positional[] | "mcp__\($s)__\(.)"] - (.permissions.deny // [])' \
+      --args "${_deny[@]}" < "${_settings}") || return 1
+    if [[ "${_new}" == "[]" ]]; then
+      echo_info "claude: ${_server}'s tools are already denied."
+    else
+      echo_info "claude: denying in ${_settings}:"
+      jq -r '.[] | "  \(.)"' <<< "${_new}"
+      jq --argjson n "${_new}" '.permissions.deny = ((.permissions.deny // []) + $n)' \
+        "${_settings}" > "${_settings}.tmp" \
+        && mv "${_settings}.tmp" "${_settings}" || return 1
+    fi
+  fi
 }
 
 function _j-ai-setup-mcp-servers {

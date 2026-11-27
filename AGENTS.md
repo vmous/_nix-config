@@ -73,7 +73,7 @@ Check every change with the checks for its area below.
 - Dotfiles are **symlinked** into `$HOME`, not copied. Edits should happen in this repo.
 - The shell is the single source of truth for environment variables (e.g., `PATH`, `JAVA_HOME`). On the Mac, Emacs imports them from the login shell (see the imported variables in `.emacs.d/environment.el`), so add a new variable there rather than re-detecting it in Elisp.
 - Work-specific configuration lives in `.zsh.d/amzn/`, `.gitconfig.amzn` and `*.amzn-*` files. Personal configuration must work without them.
-- AI coding agent support (the setup in `.zsh.d/ai.zsh` and, for the Amazon-internal part, `.zsh.d/amzn/ai.zsh`; the `agents/` plugin) covers Claude Code only. Leave other clients, such as Codex and Kiro, out. `j-ai-setup` and `j-amzn-ai-setup` install the AI tools and keep their configuration as code. Keep the two alike in structure: each MCP server, plugin or tool is one block that installs it and applies all its configuration, so it can be read, changed or removed in one place.
+- AI coding agent support (the setup in `.zsh.d/ai.zsh` and, for the Amazon-internal part, `.zsh.d/amzn/ai.zsh`; the `agents/` plugin) covers Claude Code only. Leave other clients, such as Codex and Kiro, out. `j-ai-setup` and `j-amzn-ai-setup` install the AI tools and keep their configuration as code. Keep the two alike in structure: each MCP server, plugin or tool is one block that installs it and applies all its configuration, so it can be read, changed or removed in one place. Its Claude Code settings go through one call to its configure helper (`_j-ai-configure-*-claude`), which takes a new key (e.g. `deny=`) rather than a separate helper.
 
 ### Zsh
 

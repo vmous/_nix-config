@@ -42,7 +42,15 @@ function _j-amzn-ai-setup-mcp-servers {
 
   # https://ai-registry.amazon.dev/mcp-registry/server/amazon-meetings-mcp
   echo_info "amazon-meetings-mcp..."
-  _j-amzn-ai-install-mcp-server-claude amazon-meetings-mcp || _status=1
+  # Claude may read calendars but not notify other people: the denied tools
+  # send invitations, change and cancellation notices, and out-of-office
+  # notices.
+  _j-amzn-ai-install-mcp-server-claude amazon-meetings-mcp \
+    && _j-ai-configure-mcp-server-claude amazon-meetings-mcp \
+      deny=create_meeting \
+      deny=update_meeting \
+      deny=cancel_meeting \
+      deny=create_out_of_office_meeting || _status=1
 
   # https://ai-registry.amazon.dev/mcp-registry/server/andes-mcp
   echo_info "andes-mcp..."
@@ -66,7 +74,15 @@ function _j-amzn-ai-setup-mcp-servers {
 
   # https://ai-registry.amazon.dev/mcp-registry/server/grasp-mcp
   echo_info "grasp-mcp..."
-  _j-amzn-ai-install-mcp-server-claude grasp-mcp || _status=1
+  # Claude may read mail and calendars, and save drafts, but not send anything
+  # to other people: the denied tools send emails, invitations, cancellation
+  # notices and replies to invitations.
+  _j-amzn-ai-install-mcp-server-claude grasp-mcp \
+    && _j-ai-configure-mcp-server-claude grasp-mcp \
+      deny=send_email \
+      deny=create_calendar_event \
+      deny=cancel_calendar_event \
+      deny=respond_to_event || _status=1
   # A default environment, once: `grasp-mcp serve` exits with "no target
   # specified and no default environment set" until it has one, and `config
   # initialize` fails with "environment 'prod' already exists" on a rerun.
