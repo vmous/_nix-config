@@ -137,6 +137,18 @@
   (marginalia-mode))
 
 
+;;;;;; nerd-icons
+;;;; https://github.com/rainstormstudio/nerd-icons.el
+;;
+;; Pinned to melpa: nerd-icons-completion is only on melpa and calls
+;; `nerd-icons-icon-for-buffer' with `:height', which melpa-stable's 0.1.0
+;; doesn't accept, so `C-x b' failed with "Vertico detected an error" and
+;; (wrong-number-of-arguments (0 . 0) 2).
+(use-package nerd-icons
+  :ensure t
+  :pin melpa)
+
+
 ;;;;;; nerd-icons-completion
 ;;;; https://github.com/rainstormstudio/nerd-icons-completion
 ;;
